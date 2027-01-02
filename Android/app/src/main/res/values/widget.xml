@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Olc Stream</string>
+    <string name="w_newfilms">Hesaplarına son eklenen filmler</string>
+    <string name="w_newseries">Hesaplarına son eklenen diziler</string>
+    <string name="w_resume">Yarım kalan film ve dizilerin</string>
+    <string name="w_channels">Favori ve son izlediğin kanallar</string>
+    <string name="w_suggest">Hesaplarından film ve dizi önerileri</string>
+    <string name="w_freefilms">Yapımcıların ücretsiz yayınladığı filmler</string>
+    <string name="w_radio">Uygulamayı açmadan favori radyolarını çalar</string>
+    <string name="w_playing">Radyoda çalan şarkı</string>
+    <string name="w_shortcuts">Canlı TV, filmler, diziler ve radyo</string>
+    <string name="w_calendar">Yeni bölümler ve hatırlatmalar</string>
+    <string name="w_team">Takımının sıradaki maçı ve son sonucu</string>
+    <string name="w_weather">Şimdiki hava, saatler ve günler</string>
+    <string name="w_hours">Sıcaklık çizgisi ve yağış olasılığı</string>
+    <string name="w_days">Önümüzdeki günler</string>
+    <string name="w_facts">Hissedilen, rüzgâr, nem, UV</string>
+    <string name="w_rain">Yağmura veya kara ne kadar kaldığı</string>
+    <string name="w_radar">Çevrendeki yağmur ve kar bulutları</string>
+    <string name="w_sun">Güneşin gökteki yeri</string>
+    <string name="w_moon">Ayın bu geceki görünüşü</string>
+    <string name="w_tide">En yakın denizin yüksekliği</string>
+    <string name="w_storm">Dünyadaki en kuvvetli kasırga</string>
+    <string name="w_sky">Şimdiki hava ve önümüzdeki saatler, büyük boyda sonraki beş gün</string>
+    <string name="w_now">Büyük yazıyla sıcaklık ve hava</string>
+    <string name="w_daylist">Şimdiki sıcaklık ve sonraki dört gün</string>
+    <string name="w_forecast">Başlığına basınca saatlik ve günlük tahmin arasında geçer</string>
+    <string name="w_hourfacts">Sıcaklık çizgisinin altında yağış, UV veya rüzgâr. Başlığına basınca değişir</string>
+</resources>

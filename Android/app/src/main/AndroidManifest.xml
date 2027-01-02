@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- mpv Android 8 ister, eskisinde hiç yüklenmez (MpvEngine.isAvailable). -->
+    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />
+    <queries><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="video/*" android:scheme="http" /></intent><intent><action android:name="android.settings.DREAM_SETTINGS" /></intent></queries>
+
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Takvim sayfası: telefondaki kayıtları gösterir, istenirse yeni bölümleri ayrı bir takvime yazar. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Televizyonun ana ekranına içerik göndermek için. -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Ev ağındaki Chromecast'i bulmak için. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Program hatırlatması başlamadan iki dakika önce gelir, yaklaşık saat yetmez. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Televizyon kutularında da kurulabilsin. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <!-- Hesap bilgileri buluta yedeklenmez. Sunucuların çoğu yalnızca http sunduğu için şifresiz bağlantıya izin verilir. -->
+    <application
+        android:name=".OlcStreamApp"
+        android:allowBackup="false"
+        android:banner="@drawable/afis"
+        android:dataExtractionRules="@xml/yedek_yok"
+        android:icon="@mipmap/simge"
+        android:label="Olc Stream"
+        android:largeHeap="true"
+        android:supportsRtl="false"
+        android:theme="@style/OlcStream"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- pCloud'un giriş sayfası buraya döner. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="olcstream" android:host="pcloud" />
+            </intent-filter>
+        </activity>
+        <!-- simgeler -->
+        <activity-alias android:name=".simge.altin" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_altin" android:banner="@drawable/afis_altin" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.altin_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_altin_koyu" android:banner="@drawable/afis_altin_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.bordo" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_bordo" android:banner="@drawable/afis_bordo" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.bordo_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_bordo_koyu" android:banner="@drawable/afis_bordo_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.gumus" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_gumus" android:banner="@drawable/afis_gumus" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.gumus_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_gumus_koyu" android:banner="@drawable/afis_gumus_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.kirmizi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_kirmizi" android:banner="@drawable/afis_kirmizi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.kirmizi_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_kirmizi_koyu" android:banner="@drawable/afis_kirmizi_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.lacivert" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_lacivert" android:banner="@drawable/afis_lacivert" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.lacivert_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_lacivert_koyu" android:banner="@drawable/afis_lacivert_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.lila" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_lila" android:banner="@drawable/afis_lila" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.lila_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_lila_koyu" android:banner="@drawable/afis_lila_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.mavi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_mavi" android:banner="@drawable/afis_mavi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.mavi_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_mavi_koyu" android:banner="@drawable/afis_mavi_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.mor_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_mor_koyu" android:banner="@drawable/afis_mor_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.pembe" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_pembe" android:banner="@drawable/afis_pembe" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.pembe_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_pembe_koyu" android:banner="@drawable/afis_pembe_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.siyah" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_siyah" android:banner="@drawable/afis_siyah" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.siyah_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_siyah_koyu" android:banner="@drawable/afis_siyah_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_alev" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_alev" android:banner="@drawable/afis_tema_alev" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ataturk" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ataturk" android:banner="@drawable/afis_tema_ataturk" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ay" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ay" android:banner="@drawable/afis_tema_ay" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_aycicek" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_aycicek" android:banner="@drawable/afis_tema_aycicek" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_aydinlik" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_aydinlik" android:banner="@drawable/afis_tema_aydinlik" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ayplay" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ayplay" android:banner="@drawable/afis_tema_ayplay" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ayplaymor" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ayplaymor" android:banner="@drawable/afis_tema_ayplaymor" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ayyildiz" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ayyildiz" android:banner="@drawable/afis_tema_ayyildiz" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ayyildizmor" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ayyildizmor" android:banner="@drawable/afis_tema_ayyildizmor" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_bahar" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_bahar" android:banner="@drawable/afis_tema_bahar" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_bogaz" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_bogaz" android:banner="@drawable/afis_tema_bogaz" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_bulutgrisi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_bulutgrisi" android:banner="@drawable/afis_tema_bulutgrisi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_bulutsu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_bulutsu" android:banner="@drawable/afis_tema_bulutsu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_bulutsuisik" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_bulutsuisik" android:banner="@drawable/afis_tema_bulutsuisik" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_ciglik" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_ciglik" android:banner="@drawable/afis_tema_ciglik" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_col" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_col" android:banner="@drawable/afis_tema_col" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_dalga" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_dalga" android:banner="@drawable/afis_tema_dalga" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_fatih" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_fatih" android:banner="@drawable/afis_tema_fatih" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_fener" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_fener" android:banner="@drawable/afis_tema_fener" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_gecemoru" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_gecemoru" android:banner="@drawable/afis_tema_gecemoru" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_gundogumu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_gundogumu" android:banner="@drawable/afis_tema_gundogumu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_gunes" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_gunes" android:banner="@drawable/afis_tema_gunes" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_gunisigi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_gunisigi" android:banner="@drawable/afis_tema_gunisigi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_hilal" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_hilal" android:banner="@drawable/afis_tema_hilal" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_inci" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_inci" android:banner="@drawable/afis_tema_inci" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kapadokya" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kapadokya" android:banner="@drawable/afis_tema_kapadokya" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kaplumbaga" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kaplumbaga" android:banner="@drawable/afis_tema_kaplumbaga" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kargalar" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kargalar" android:banner="@drawable/afis_tema_kargalar" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_karli" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_karli" android:banner="@drawable/afis_tema_karli" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kizkulesi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kizkulesi" android:banner="@drawable/afis_tema_kizkulesi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kutup" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kutup" android:banner="@drawable/afis_tema_kutup" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_kuzeymavisi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_kuzeymavisi" android:banner="@drawable/afis_tema_kuzeymavisi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_misir" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_misir" android:banner="@drawable/afis_tema_misir" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_monalisa" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_monalisa" android:banner="@drawable/afis_tema_monalisa" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_neon" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_neon" android:banner="@drawable/afis_tema_neon" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_opucuk" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_opucuk" android:banner="@drawable/afis_tema_opucuk" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_orman" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_orman" android:banner="@drawable/afis_tema_orman" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_parlayangece" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_parlayangece" android:banner="@drawable/afis_tema_parlayangece" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_perde" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_perde" android:banner="@drawable/afis_tema_perde" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_plak" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_plak" android:banner="@drawable/afis_tema_plak" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_retrotv" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_retrotv" android:banner="@drawable/afis_tema_retrotv" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_seftali" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_seftali" android:banner="@drawable/afis_tema_seftali" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_semsiye" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_semsiye" android:banner="@drawable/afis_tema_semsiye" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_uzay" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_uzay" android:banner="@drawable/afis_tema_uzay" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_vangogh" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_vangogh" android:banner="@drawable/afis_tema_vangogh" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_yagmurmavisi" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_yagmurmavisi" android:banner="@drawable/afis_tema_yagmurmavisi" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_yelkenli" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_yelkenli" android:banner="@drawable/afis_tema_yelkenli" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_yildizlar" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_yildizlar" android:banner="@drawable/afis_tema_yildizlar" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.tema_yildizli" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_tema_yildizli" android:banner="@drawable/afis_tema_yildizli" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.turkuaz" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_turkuaz" android:banner="@drawable/afis_turkuaz" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.turkuaz_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_turkuaz_koyu" android:banner="@drawable/afis_turkuaz_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.turuncu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_turuncu" android:banner="@drawable/afis_turuncu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.turuncu_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_turuncu_koyu" android:banner="@drawable/afis_turuncu_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.yesil" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_yesil" android:banner="@drawable/afis_yesil" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.yesil_koyu" android:enabled="false" android:exported="true" android:icon="@mipmap/ikon_yesil_koyu" android:banner="@drawable/afis_yesil_koyu" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".simge.mor" android:enabled="true" android:exported="true" android:icon="@mipmap/ikon_mor" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- simgeler bitti -->
+
+        <receiver android:name=".data.AlertReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".player.KeepAlive" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+
+        <service android:name=".ui.Screensaver" android:exported="true" android:icon="@mipmap/simge" android:label="Olc Stream" android:permission="android.permission.BIND_DREAM_SERVICE" android:enabled="@bool/koruyucu_ana">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <service android:name=".ui.LightScreensaver" android:exported="true" android:icon="@mipmap/simge" android:label="Olc Stream" android:permission="android.permission.BIND_DREAM_SERVICE" android:process=":koruyucu" android:enabled="@bool/koruyucu_ayri">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <service android:name=".data.RefreshJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".player.RadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <!-- Ana ekran widget'ları -->
+        <receiver android:name=".widget.WidgetActions" android:exported="false" />
+        <receiver android:name=".widget.NewFilmsWidget" android:exported="false" android:label="Son eklenen filmler">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_newfilms" />
+        </receiver>
+        <receiver android:name=".widget.NewSeriesWidget" android:exported="false" android:label="Son eklenen diziler">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_newseries" />
+        </receiver>
+        <receiver android:name=".widget.ResumeWidget" android:exported="false" android:label="İzlemeye devam et">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resume" />
+        </receiver>
+        <receiver android:name=".widget.ChannelsWidget" android:exported="false" android:label="Kanallarım">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_channels" />
+        </receiver>
+        <receiver android:name=".widget.SuggestWidget" android:exported="false" android:label="Ne izlemeli?">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_suggest" />
+        </receiver>
+        <receiver android:name=".widget.FreeFilmsWidget" android:exported="false" android:label="Yeni çıkan filmler">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_freefilms" />
+        </receiver>
+        <receiver android:name=".widget.RadioWidget" android:exported="false" android:label="Radyo">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_radio" />
+        </receiver>
+        <receiver android:name=".widget.PlayingWidget" android:exported="false" android:label="Şimdi çalan">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_playing" />
+        </receiver>
+        <receiver android:name=".widget.ShortcutsWidget" android:exported="false" android:label="Kısayollar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shortcuts" />
+        </receiver>
+        <receiver android:name=".widget.CalendarWidget" android:exported="false" android:label="Takvim">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calendar" />
+        </receiver>
+        <receiver android:name=".widget.TeamWidget" android:exported="false" android:label="Favori takım">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_team" />
+        </receiver>
+        <receiver android:name=".widget.WeatherWidget" android:exported="false" android:label="Hava durumu">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather" />
+        </receiver>
+        <receiver android:name=".widget.HoursWidget" android:exported="false" android:label="Saatlik tahmin">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hours" />
+        </receiver>
+        <receiver android:name=".widget.DaysWidget" android:exported="false" android:label="Günlük tahmin">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_days" />
+        </receiver>
+        <receiver android:name=".widget.FactsWidget" android:exported="false" android:label="Hava ayrıntıları">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_facts" />
+        </receiver>
+        <receiver android:name=".widget.SkyWidget" android:exported="false" android:label="Hava tahmini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sky" />
+        </receiver>
+        <receiver android:name=".widget.NowWidget" android:exported="false" android:label="Mevcut hava">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_now" />
+        </receiver>
+        <receiver android:name=".widget.DayListWidget" android:exported="false" android:label="Gün listesi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_daylist" />
+        </receiver>
+        <receiver android:name=".widget.ForecastWidget" android:exported="false" android:label="Saatlik ve günlük tahmin">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_forecast" />
+        </receiver>
+        <receiver android:name=".widget.HourFactsWidget" android:exported="false" android:label="Saatlik tahmin ve ayrıntı">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hourfacts" />
+        </receiver>
+        <receiver android:name=".widget.RainWidget" android:exported="false" android:label="Yağmura kalan süre">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rain" />
+        </receiver>
+        <receiver android:name=".widget.RadarWidget" android:exported="false" android:label="Hava radarı">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_radar" />
+        </receiver>
+        <receiver android:name=".widget.SunWidget" android:exported="false" android:label="Gün doğumu ve gün batımı">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sun" />
+        </receiver>
+        <receiver android:name=".widget.MoonWidget" android:exported="false" android:label="Ay">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_moon" />
+        </receiver>
+        <receiver android:name=".widget.TideWidget" android:exported="false" android:label="Gelgit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tide" />
+        </receiver>
+        <receiver android:name=".widget.StormWidget" android:exported="false" android:label="Fırtına takibi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_storm" />
+        </receiver>
+    </application>
+</manifest>

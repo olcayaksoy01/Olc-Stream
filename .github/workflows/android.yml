@@ -1,0 +1,76 @@
+name: Olc Stream Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - Android/**
+      - .github/workflows/android.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Testler ve deneme APK'sı
+        # Depoda imza anahtarı yoktur, buradaki dosya yalnızca sanal telefonda denenir.
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease -Pislemci=x86_64,x86
+      - uses: actions/upload-artifact@v4
+        with: { name: deneme-apk, path: Android/app/build/outputs/apk/release/app-release.apk, retention-days: 3 }
+
+  telefon:
+    needs: build
+    name: telefon (${{ matrix.mode }} ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, target: default, arch: x86_64, profile: pixel_6, mode: telefon }
+          - { api: 35, target: google_apis, arch: x86_64, profile: pixel_6, mode: telefon }
+          # Olcay'ın kuralı: her sürüm bütün ekran boylarında denenir.
+          - { api: 34, target: google_apis, arch: x86_64, profile: pixel_6, mode: boylar }
+          - { api: 30, target: android-tv, arch: x86, profile: tv_1080p, mode: tv }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: deneme-apk, path: apk }
+      - name: Hazırlık
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          python3 Android/deneme/sunucu.py /tmp/yayin > /tmp/sunucu.log 2>&1 &
+          for i in $(seq 60); do grep -q Hazır /tmp/sunucu.log && break; sleep 1; done; cat /tmp/sunucu.log
+      - name: Sanal telefonda dene
+        # Gönderinin iletisinde "[yalnız hava]" geçerse yalnızca o bölümler denenir.
+        env: { BOLUMLER: "${{ contains(github.event.head_commit.message, '[yalnız tasarım]') && 'simple_on_tv designs_open live_steps screen_steps player_steps design_steps classic_steps look_steps profile_steps name_steps weather_steps widget_steps backup_steps phone_backup_steps wide_steps' || contains(github.event.head_commit.message, '[yalnız hava]') && 'weather_steps widget_steps' || contains(github.event.head_commit.message, '[yalnız oynatıcı]') && 'film_steps player_steps live_steps' || contains(github.event.head_commit.message, '[yalnız gönderme]') && 'film_steps home_steps discover_steps live_steps saver_shows' || '' }}", YALNIZ_GONDERME: "${{ contains(github.event.head_commit.message, '[yalnız gönderme]') && '1' || '' }}" }
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 Android/deneme/dene.py apk/app-release.apk ekranlar ${{ matrix.mode }}
+      - if: always()
+        run: cat /tmp/sunucu.log | tail -80
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "ekranlar-${{ matrix.api }}", path: ekranlar, retention-days: 7 }

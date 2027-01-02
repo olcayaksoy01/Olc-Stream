@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ekran koruyucunun ayrı işlemde çalışanı, Android 9 ve öncesi. -->
+    <bool name="koruyucu_ayri">false</bool>
+    <bool name="koruyucu_ana">true</bool>
+</resources>
